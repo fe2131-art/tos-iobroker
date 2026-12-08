@@ -1,0 +1,68 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Exact build tag of the official ioBroker image (the
+    # v12.0.0 release line is rebuilt under the same version,
+    # so the build tag pins the tested image).
+    image: buanet/iobroker:v12.0.0-build.20261201.120701
+    container_name: __APP_ID__
+    hostname: iobroker
+    restart: unless-stopped
+    volumes:
+      # All ioBroker state lives under /opt/iobroker (the
+      # image's declared volume). An empty data folder is
+      # safe: the startup script detects an empty folder and
+      # restores the image's bundled initial installation
+      # (/opt/initial_iobroker.tar) into it, then initializes
+      # the database on first start. Back this folder up with
+      # the rest of the NAS data.
+      - /Volume1/DockerAppData/__APP_ID__/data:/opt/iobroker
+    # Admin web UI only (port 8081 inside the container, the
+    # image's only exposed port). Adapters that need their
+    # own ports or host networking are not pre-wired; only
+    # the admin interface is published (single-port policy,
+    # same as the other apps).
+    ports:
+      - "18121:8081"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+    # No user: field — the image declares no User, and the
+    # startup script is designed to start as root: it fixes
+    # ownership of /opt/iobroker for the iobroker user
+    # (SETUID/SETGID, 1000 by default) and starts the
+    # js-controller via gosu as that user, so the server
+    # process itself runs unprivileged. Forcing a user:
+    # would break the startup script's assumptions (same
+    # reasoning as Gogs #39 / Metabase #44).
+    # No command: override — the image's own Entrypoint
+    # (/opt/scripts/iobroker_startup.sh) boots the server
+    # as-is (verified live with test-only workarounds for
+    # this test stack's uid-0-only mapping and empty
+    # /proc — see the research file: admin UI served,
+    # restart persistence).
+    # No credentials are packaged and no default password
+    # exists: the admin interface has no login enabled by
+    # default (upstream default), so anyone who can reach
+    # the port can administer ioBroker until the user
+    # enables authentication in the admin settings. The
+    # .lang discloses this in all 26 languages and tells
+    # the user to keep the app on the local network.
+    healthcheck:
+      # The image ships its own HEALTHCHECK
+      # (/opt/scripts/healthcheck.sh, which reports OK while
+      # the startup script is still running and once the
+      # js-controller process is up); the compose repeats
+      # the same probe (the draw.io #35 pattern). First
+      # start restores and initializes the installation, so
+      # the start period is 180s.
+      test: ["CMD", "/bin/bash", "-c", "/opt/scripts/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+
+x-app-meta:
+  web:
+    port: 18121
+    protocol: http

@@ -1,0 +1,137 @@
+# ============================================================
+# Multilingual file for the ioBroker TOS 7 Docker application.
+# File name MUST be: iobroker.lang
+# 26 languages per guide 8.5.1. Sections not translated are filled
+# with the English text (allowed by guide 9.2 / 8.5.3).
+# __PUBLISHER__ is replaced by tos_pipeline.py at build time.
+# ============================================================
+
+[zh-cn]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker 是一款为 TerraMaster NAS 打造的开源智能家居与物联网自动化平台。通过适配器连接不同厂商的设备和服务，在管理界面中创建自动化。基于 ioBroker 官方 Docker 镜像打包（MIT 许可证）。管理界面默认未启用登录，请将应用保留在本地网络中，并在管理设置中启用身份验证。所有数据均保存在 TOS 数据文件夹中，请随 NAS 的其他数据一起备份。需要自身端口或主机网络的适配器未预先配置，仅发布管理界面。"
+
+[zh-hk]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker 是一款為 TerraMaster NAS 打造的開源智能家居與物聯網自動化平台。透過適配器連接不同廠商的設備和服務，在管理介面中建立自動化。基於 ioBroker 官方 Docker 映像打包（MIT 授權）。管理介面預設未啟用登入，請將應用程式保留在本地網絡中，並在管理設定中啟用身份驗證。所有資料均保存在 TOS 資料資料夾中，請隨 NAS 的其他資料一起備份。需要自身連接埠或主機網絡的適配器未預先配置，僅發布管理介面。"
+
+[en-us]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker is an open-source smart home and IoT automation platform for your TerraMaster NAS. Connect devices and services from different manufacturers through adapters and build automations in the admin interface. Packaged from the official ioBroker Docker image (MIT License). The admin interface has no login enabled by default, so keep the app on your local network and enable authentication in the admin settings. All data is stored in the TOS data folder, so back it up with the rest of your NAS data. Adapters that need their own ports or host networking are not pre-wired; only the admin interface is published."
+
+[ko-kr]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker는 TerraMaster NAS를 위한 오픈소스 스마트홈 및 IoT 자동화 플랫폼입니다. 어댑터를 통해 다양한 제조사의 기기와 서비스를 연결하고 관리 인터페이스에서 자동화를 만드세요. 공식 ioBroker Docker 이미지(MIT 라이선스)를 기반으로 패키징되었습니다. 관리 인터페이스는 기본적으로 로그인이 활성화되어 있지 않으므로 앱을 로컬 네트워크에만 두고 관리 설정에서 인증을 활성화하세요. 모든 데이터는 TOS 데이터 폴더에 저장되므로 NAS의 다른 데이터와 함께 백업하세요. 자체 포트나 호스트 네트워킹이 필요한 어댑터는 미리 구성되어 있지 않으며 관리 인터페이스만 게시됩니다."
+
+[ja-jp]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker は TerraMaster NAS 向けのオープンソースのスマートホーム／IoT 自動化プラットフォームです。アダプターを通じて各メーカーのデバイスやサービスを接続し、管理画面から自動化を作成できます。公式 ioBroker Docker イメージ（MIT ライセンス）を基にパッケージ化しました。管理画面は既定でログインが無効のため、アプリはローカルネットワーク内に留め、管理設定で認証を有効にしてください。すべてのデータは TOS データフォルダに保存されるため、NAS の他のデータと一緒にバックアップしてください。専用ポートやホストネットワークを必要とするアダプターは事前設定されておらず、公開されるのは管理画面のみです。"
+
+[de-de]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker ist eine Open-Source-Plattform für Smart Home und IoT-Automatisierung für Ihr TerraMaster NAS. Verbinden Sie Geräte und Dienste verschiedener Hersteller über Adapter und erstellen Sie Automatisierungen in der Admin-Oberfläche. Paketiert aus dem offiziellen ioBroker-Docker-Image (MIT-Lizenz). Die Admin-Oberfläche hat standardmäßig keine Anmeldung aktiviert, lassen Sie die App daher nur im lokalen Netzwerk erreichbar und aktivieren Sie die Authentifizierung in den Admin-Einstellungen. Alle Daten liegen im TOS-Datenordner, sichern Sie ihn also mit den übrigen NAS-Daten. Adapter, die eigene Ports oder Host-Netzwerk benötigen, sind nicht vorkonfiguriert; veröffentlicht wird nur die Admin-Oberfläche."
+
+[fr-fr]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker est une plateforme open source d'automatisation pour la maison connectée et l'IoT pour votre NAS TerraMaster. Connectez des appareils et services de différents fabricants via des adaptateurs et créez des automatisations dans l'interface d'administration. Package créé à partir de l'image Docker officielle ioBroker (licence MIT). L'interface d'administration n'a pas de connexion activée par défaut, gardez donc l'application sur votre réseau local et activez l'authentification dans les paramètres d'administration. Toutes les données sont stockées dans le dossier de données TOS, sauvegardez-le donc avec le reste des données du NAS. Les adaptateurs nécessitant leurs propres ports ou le réseau hôte ne sont pas préconfigurés ; seule l'interface d'administration est publiée."
+
+[it-it]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker è una piattaforma open source di automazione per smart home e IoT per il tuo NAS TerraMaster. Collega dispositivi e servizi di diversi produttori tramite adattatori e crea automazioni nell'interfaccia di amministrazione. Pacchetto basato sull'immagine Docker ufficiale ioBroker (licenza MIT). L'interfaccia di amministrazione non ha il login abilitato per impostazione predefinita, quindi tieni l'app solo nella rete locale e abilita l'autenticazione nelle impostazioni di amministrazione. Tutti i dati sono archiviati nella cartella dati TOS, quindi esegui il backup insieme al resto dei dati del NAS. Gli adattatori che richiedono porte proprie o rete host non sono preconfigurati; viene pubblicata solo l'interfaccia di amministrazione."
+
+[es-es]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker es una plataforma de código abierto de automatización para el hogar inteligente y el IoT para tu NAS TerraMaster. Conecta dispositivos y servicios de distintos fabricantes mediante adaptadores y crea automatizaciones en la interfaz de administración. Empaquetado desde la imagen Docker oficial de ioBroker (licencia MIT). La interfaz de administración no tiene el inicio de sesión activado por defecto, así que mantén la app solo en tu red local y activa la autenticación en los ajustes de administración. Todos los datos se almacenan en la carpeta de datos de TOS, así que haz una copia de seguridad junto con el resto de los datos del NAS. Los adaptadores que necesitan puertos propios o red del host no están preconfigurados; solo se publica la interfaz de administración."
+
+[hu-hu]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "Az ioBroker egy nyílt forráskódú okosotthon- és IoT-automatizálási platform TerraMaster NAS eszközökhöz. Csatlakoztasson különböző gyártók eszközeit és szolgáltatásait adaptereken keresztül, és hozzon létre automatizálásokat az admin felületen. A hivatalos ioBroker Docker-kép (MIT licenc) alapján csomagolva. Az admin felületen alapértelmezetten nincs bejelentkezés engedélyezve, ezért csak a helyi hálózaton tartsa elérhetően az alkalmazást, és engedélyezze a hitelesítést az admin beállításokban. Minden adat a TOS adatmappában tárolódik, ezért a NAS többi adatával együtt készítsen róla biztonsági másolatot. A saját portot vagy host hálózatot igénylő adapterek nincsenek előkonfigurálva; csak az admin felület kerül közzétételre."
+
+[pl-pl]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker to platforma automatyki smart home i IoT o otwartym kodzie źródłowym dla Twojego NAS TerraMaster. Podłączaj urządzenia i usługi różnych producentów za pomocą adapterów i twórz automatyzacje w interfejsie administracyjnym. Spakowano na podstawie oficjalnego obrazu Docker ioBroker (licencja MIT). Interfejs administracyjny domyślnie nie ma włączonego logowania, więc trzymaj aplikację tylko w sieci lokalnej i włącz uwierzytelnianie w ustawieniach administracyjnych. Wszystkie dane są przechowywane w folderze danych TOS, więc wykonaj jego kopię zapasową wraz z resztą danych NAS. Adaptery wymagające własnych portów lub sieci hosta nie są wstępnie skonfigurowane; publikowany jest tylko interfejs administracyjny."
+
+[tr-tr]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker, TerraMaster NAS'ınız için açık kaynaklı bir akıllı ev ve IoT otomasyon platformudur. Farklı üreticilerin cihaz ve hizmetlerini adaptörler aracılığıyla bağlayın ve yönetim arayüzünde otomasyonlar oluşturun. Resmi ioBroker Docker görüntüsünden (MIT Lisansı) paketlenmiştir. Yönetim arayüzünde varsayılan olarak oturum açma etkin değildir, bu yüzden uygulamayı yalnızca yerel ağınızda tutun ve yönetim ayarlarında kimlik doğrulamayı etkinleştirin. Tüm veriler TOS veri klasöründe saklanır, bu yüzden NAS'taki diğer verilerle birlikte yedekleyin. Kendi bağlantı noktalarına veya ana bilgisayar ağına ihtiyaç duyan adaptörler önceden yapılandırılmamıştır; yalnızca yönetim arayüzü yayınlanır."
+
+[ru-ru]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker — это платформа автоматизации умного дома и IoT с открытым исходным кодом для вашего NAS TerraMaster. Подключайте устройства и сервисы разных производителей через адаптеры и создавайте автоматизации в интерфейсе администрирования. Пакет собран из официального Docker-образа ioBroker (лицензия MIT). В интерфейсе администрирования по умолчанию вход не включён, поэтому держите приложение только в локальной сети и включите аутентификацию в настройках администрирования. Все данные хранятся в папке данных TOS, поэтому делайте её резервную копию вместе с остальными данными NAS. Адаптеры, которым нужны собственные порты или сеть хоста, не настроены заранее; публикуется только интерфейс администрирования."
+
+[pt-pt]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "O ioBroker é uma plataforma de automação de casa inteligente e IoT de código aberto para o seu NAS TerraMaster. Ligue dispositivos e serviços de diferentes fabricantes através de adaptadores e crie automações na interface de administração. Empacotado a partir da imagem Docker oficial do ioBroker (licença MIT). A interface de administração não tem início de sessão ativado por predefinição, por isso mantenha a aplicação apenas na rede local e ative a autenticação nas definições de administração. Todos os dados são armazenados na pasta de dados do TOS, por isso faça uma cópia de segurança juntamente com o resto dos dados do NAS. Os adaptadores que precisam de portas próprias ou de rede do anfitrião não estão pré-configurados; apenas a interface de administração é publicada."
+
+[cs-cz]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker je platforma pro automatizaci chytré domácnosti a IoT s otevřeným zdrojovým kódem pro váš NAS TerraMaster. Připojujte zařízení a služby různých výrobců prostřednictvím adaptérů a vytvářejte automatizace v administrátorském rozhraní. Zabaleno z oficiálního Docker obrazu ioBroker (licence MIT). Administrátorské rozhraní nemá ve výchozím nastavení povolené přihlášení, proto aplikaci ponechte pouze v místní síti a povolte ověřování v nastavení administrace. Všechna data jsou uložena ve složce dat TOS, takže ji zálohujte spolu s ostatními daty NAS. Adaptéry vyžadující vlastní porty nebo síť hostitele nejsou předkonfigurovány; publikováno je pouze administrátorské rozhraní."
+
+[da-dk]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker er en open source-platform til smart home- og IoT-automatisering til din TerraMaster NAS. Tilslut enheder og tjenester fra forskellige producenter via adaptere, og opbyg automatiseringer i administrationsgrænsefladen. Pakket fra det officielle ioBroker Docker-image (MIT-licens). Administrationsgrænsefladen har som standard ikke login aktiveret, så hold appen kun på dit lokale netværk, og aktivér godkendelse i administrationsindstillingerne. Alle data gemmes i TOS-data mappen, så sikkerhedskopiér den sammen med resten af NAS-dataene. Adaptere, der kræver egne porte eller værtsnetværk, er ikke forudkonfigureret; kun administrationsgrænsefladen offentliggøres."
+
+[nl-nl]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker is een open source platform voor smart home- en IoT-automatisering voor uw TerraMaster NAS. Verbind apparaten en diensten van verschillende fabrikanten via adapters en bouw automatiseringen in de beheerinterface. Verpakt vanuit het officiële ioBroker Docker-image (MIT-licentie). De beheerinterface heeft standaard geen login ingeschakeld, houd de app daarom alleen op uw lokale netwerk en schakel authenticatie in in de beheerinstellingen. Alle gegevens worden opgeslagen in de TOS-gegevensmap, maak er dus een back-up van samen met de rest van de NAS-gegevens. Adapters die eigen poorten of hostnetwerk nodig hebben, zijn niet vooraf geconfigureerd; alleen de beheerinterface wordt gepubliceerd."
+
+[nb-no]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker er en åpen kildekode-plattform for smart hjem- og IoT-automatisering for din TerraMaster NAS. Koble til enheter og tjenester fra ulike produsenter via adaptere, og bygg automatiseringer i administrasjonsgrensesnittet. Pakket fra det offisielle ioBroker Docker-bildet (MIT-lisens). Administrasjonsgrensesnittet har som standard ikke innlogging aktivert, så hold appen kun på det lokale nettverket og aktiver autentisering i administrasjonsinnstillingene. Alle data lagres i TOS-datamappen, så sikkerhetskopier den sammen med resten av NAS-dataene. Adaptere som trenger egne porter eller vertsnettverk, er ikke forhåndskonfigurert; bare administrasjonsgrensesnittet publiseres."
+
+[sv-se]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker är en plattform med öppen källkod för smart hem- och IoT-automatisering för din TerraMaster NAS. Anslut enheter och tjänster från olika tillverkare via adaptrar och bygg automatiseringar i administrationsgränssnittet. Paketerad från den officiella ioBroker Docker-avbildningen (MIT-licens). Administrationsgränssnittet har som standard ingen inloggning aktiverad, så håll appen endast på ditt lokala nätverk och aktivera autentisering i administrationsinställningarna. Alla data lagras i TOS-datamappen, så säkerhetskopiera den tillsammans med resten av NAS-data. Adaptrar som behöver egna portar eller värdnätverk är inte förkonfigurerade; endast administrationsgränssnittet publiceras."
+
+[el-gr]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "Το ioBroker είναι μια πλατφόρμα αυτοματισμού έξυπνου σπιτιού και IoT ανοιχτού κώδικα για το TerraMaster NAS σας. Συνδέστε συσκευές και υπηρεσίες διαφορετικών κατασκευαστών μέσω προσαρμογέων και δημιουργήστε αυτοματισμούς στη διεπαφή διαχείρισης. Συσκευασμένο από την επίσημη εικόνα Docker του ioBroker (άδεια MIT). Η διεπαφή διαχείρισης δεν έχει ενεργοποιημένη σύνδεση από προεπιλογή, οπότε κρατήστε την εφαρμογή μόνο στο τοπικό σας δίκτυο και ενεργοποιήστε τον έλεγχο ταυτότητας στις ρυθμίσεις διαχείρισης. Όλα τα δεδομένα αποθηκεύονται στον φάκελο δεδομένων TOS, οπότε δημιουργήστε αντίγραφο ασφαλείας μαζί με τα υπόλοιπα δεδομένα του NAS. Οι προσαρμογείς που χρειάζονται δικές τους θύρες ή δίκτυο κεντρικού υπολογιστή δεν είναι προρυθμισμένοι· δημοσιεύεται μόνο η διεπαφή διαχείρισης."
+
+[ro-ro]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker este o platformă open source de automatizare pentru casă inteligentă și IoT pentru NAS-ul dvs. TerraMaster. Conectați dispozitive și servicii de la diferiți producători prin adaptoare și creați automatizări în interfața de administrare. Împachetat din imaginea Docker oficială ioBroker (licență MIT). Interfața de administrare nu are autentificarea activată în mod implicit, așa că păstrați aplicația doar în rețeaua locală și activați autentificarea în setările de administrare. Toate datele sunt stocate în folderul de date TOS, așa că faceți o copie de rezervă împreună cu restul datelor NAS. Adaptoarele care au nevoie de porturi proprii sau de rețea gazdă nu sunt preconfigurate; este publicată doar interfața de administrare."
+
+[th-th]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker เป็นแพลตฟอร์มระบบอัตโนมัติสำหรับบ้านอัจฉริยะและ IoT แบบโอเพนซอร์สสำหรับ TerraMaster NAS ของคุณ เชื่อมต่ออุปกรณ์และบริการจากผู้ผลิตต่าง ๆ ผ่านอะแดปเตอร์ และสร้างระบบอัตโนมัติในอินเทอร์เฟซผู้ดูแลระบบ แพ็กเกจจากอิมเมจ Docker อย่างเป็นทางการของ ioBroker (สัญญาอนุญาต MIT) อินเทอร์เฟซผู้ดูแลระบบไม่ได้เปิดใช้การเข้าสู่ระบบตามค่าเริ่มต้น ดังนั้นโปรดเก็บแอปไว้ในเครือข่ายท้องถิ่นเท่านั้น และเปิดใช้การยืนยันตัวตนในการตั้งค่าผู้ดูแลระบบ ข้อมูลทั้งหมดจัดเก็บในโฟลเดอร์ข้อมูล TOS ดังนั้นโปรดสำรองข้อมูลพร้อมกับข้อมูลอื่นของ NAS อะแดปเตอร์ที่ต้องการพอร์ตของตนเองหรือเครือข่ายโฮสต์ไม่ได้ตั้งค่าล่วงหน้า เผยแพร่เฉพาะอินเทอร์เฟซผู้ดูแลระบบเท่านั้น"
+
+[vi-vn]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker là nền tảng tự động hóa nhà thông minh và IoT mã nguồn mở cho NAS TerraMaster của bạn. Kết nối thiết bị và dịch vụ từ các nhà sản xuất khác nhau qua bộ điều hợp và xây dựng tự động hóa trong giao diện quản trị. Đóng gói từ hình ảnh Docker chính thức của ioBroker (giấy phép MIT). Giao diện quản trị mặc định không bật đăng nhập, vì vậy hãy giữ ứng dụng chỉ trong mạng cục bộ và bật xác thực trong cài đặt quản trị. Mọi dữ liệu được lưu trong thư mục dữ liệu TOS, hãy sao lưu cùng với phần còn lại của dữ liệu NAS. Các bộ điều hợp cần cổng riêng hoặc mạng máy chủ không được cấu hình sẵn; chỉ giao diện quản trị được công bố."
+
+[id-id]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker adalah platform otomasi rumah pintar dan IoT sumber terbuka untuk NAS TerraMaster Anda. Hubungkan perangkat dan layanan dari berbagai produsen melalui adaptor dan buat otomasi di antarmuka admin. Dikemas dari image Docker resmi ioBroker (Lisensi MIT). Antarmuka admin secara default tidak mengaktifkan login, jadi simpan aplikasi hanya di jaringan lokal Anda dan aktifkan autentikasi di pengaturan admin. Semua data disimpan di folder data TOS, jadi cadangkan bersama data NAS lainnya. Adaptor yang memerlukan port sendiri atau jaringan host tidak dikonfigurasi sebelumnya; hanya antarmuka admin yang diterbitkan."
+
+[ar-sa]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker هي منصة مفتوحة المصدر لأتمتة المنزل الذكي وإنترنت الأشياء لجهاز TerraMaster NAS الخاص بك. صِل الأجهزة والخدمات من مصنّعين مختلفين عبر المحولات وابنِ عمليات الأتمتة في واجهة الإدارة. مُعبأة من صورة Docker الرسمية لـ ioBroker (ترخيص MIT). واجهة الإدارة لا تفعّل تسجيل الدخول افتراضيًا، لذا أبقِ التطبيق على شبكتك المحلية فقط وفعّل المصادقة في إعدادات الإدارة. تُحفظ جميع البيانات في مجلد بيانات TOS، فانسخه احتياطيًا مع بقية بيانات NAS. المحولات التي تحتاج إلى منافذ خاصة أو شبكة المضيف غير مُعدّة مسبقًا؛ تُنشر واجهة الإدارة فقط."
+
+[he-il]
+name = "ioBroker"
+auth = "__PUBLISHER__"
+descript = "ioBroker היא פלטפורמת אוטומציה בקוד פתוח לבית חכם ו-IoT עבור ה-TerraMaster NAS שלך. חבר מכשירים ושירותים מיצרנים שונים באמצעות מתאמים ובנה אוטומציות בממשק הניהול. נארז מתמונת ה-Docker הרשמית של ioBroker (רישיון MIT). ממשק הניהול אינו מפעיל התחברות כברירת מחדל, לכן שמור את האפליקציה ברשת המקומית בלבד והפעל אימות בהגדרות הניהול. כל הנתונים נשמרים בתיקיית הנתונים של TOS, לכן גבה אותה יחד עם שאר נתוני ה-NAS. מתאמים הזקוקים לפורטים משלהם או לרשת מארח אינם מוגדרים מראש; רק ממשק הניהול מפורסם."
