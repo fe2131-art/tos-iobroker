@@ -1,132 +1,69 @@
 #!/usr/bin/env python3
-"""Rebuild the ioBroker TOS 7 Docker package (dual-arch) deterministically.
-
-Standalone rebuild of the submitted package, trimmed from the packaging
-pipeline: renders the 4 package files from src/iobroker/ and packs
-dist/iobroker/<platform>/iobroker-fe2131art.tar.gz plus its .sha256
-sidecar, for x86_64 and aarch64. The tar is built deterministically
-(fixed mtime/uid/gid, sorted names, gzip mtime 0), so rebuilding the
-same sources reproduces the submitted sha256 exactly:
-
-  x86_64  4ec2b120f6a8d793bde59d5cdc7fdf1e3dd1fb7149a29437fb41cf47b7d8f386
-  aarch64 c14d9ba365a6c14e73a553afc95a5396600cd482cb1251de23929ace56bd8336
-
-Usage:
-  python3 build_packages.py [--publisher "Developer Name"]
-The publisher MUST match the developer name registered on
-https://developer.terra-master.com.
-"""
-from __future__ import annotations
-
-import argparse
-import gzip
-import hashlib
-import io
-import json
-import shutil
-import tarfile
+"""Rebuild the iobroker TOS packages deterministically into dist/."""
+import gzip, hashlib, io, json, re, tarfile
 from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-SRC = HERE / "src" / "iobroker"
-DIST = HERE / "dist" / "iobroker"
+ROOT = Path(__file__).resolve().parent
+KEY = 'iobroker'; APP_ID = 'iobroker-fe2131art'; VERSION = '12.0.0-1'
+HOST_PORT = 18121; PUBLISHER = 'fe2131-art'
+HELP_URL = 'https://github.com/buanet/ioBroker.docker'; OFFICIAL_URL = 'https://www.iobroker.net/'
+CATEGORY = 'Utilities'
 PLATFORMS = ("x86_64", "aarch64")
-
-APP_ID = "iobroker-fe2131art"
-VERSION = "12.0.0"
-HOST_PORT = 18121
-HELP_URL = "https://github.com/buanet/ioBroker.docker"
-OFFICIAL_URL = "https://www.iobroker.net/"
-
-
-def config_ini(publisher: str, platform: str) -> str:
-    cfg = {
-        "id": APP_ID,
-        "icon": f"/images/icons/{APP_ID}.svg",
-        "publisher": publisher,
-        "path": "http://${ip}:%d" % HOST_PORT,
-        "exec": True,
-        "open_path": True,
-        "resize": True,
-        "maxmin": True,
-        "width": 0,
-        "height": 0,
-        "help": HELP_URL,
-        "version": VERSION,
-        "beta": False,
-        "low_version": "TOS7.0",
-        "category": ["Utilities"],
-        "depend": ["DockerEngine"],
-        "relation": ["docker", "DockerEngine"],
-        "platform": platform,
-        "official": OFFICIAL_URL,
-        "application_type": "docker",
-        "system_id": "",
-        "package": "",
-        "compose_project": APP_ID,
-        "user": APP_ID,
-        "allow_open_in_mobile": False,
-    }
+DISCLOSURE = ' Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-iobroker#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-iobroker (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: by default ioBroker periodically re-reads the ioBroker adapter repository (download.iobroker.net) for update information and sends anonymous usage statistics and crash reports (Sentry, sentry.iobroker.net) unless you set Statistics to "none" in System settings; installing or upgrading adapters additionally downloads packages from the npm registry. Runs as non-root (uid 1000:1000). The web UI is plain HTTP; keep the port on a trusted LAN only. No login by default; enable authentication in the admin settings.'
+def config_ini(platform):
+    cfg = {"id": APP_ID, "icon": f"/images/icons/{APP_ID}.svg",
+        "publisher": PUBLISHER, "path": "http://${ip}:%d" % HOST_PORT,
+        "exec": True, "open_path": True, "resize": True, "maxmin": True,
+        "width": 0, "height": 0, "help": HELP_URL, "version": VERSION,
+        "beta": False, "low_version": "TOS7.0", "category": [CATEGORY],
+        "depend": ["DockerEngine"], "relation": ["docker", "DockerEngine"],
+        "platform": platform, "official": OFFICIAL_URL,
+        "application_type": "docker", "system_id": "", "package": "",
+        "compose_project": APP_ID, "user": APP_ID,
+        "allow_open_in_mobile": False}
     return json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"
-
-
-def render_files(publisher: str, platform: str) -> dict:
-    lang_text = (SRC / "iobroker.lang").read_text(encoding="utf-8")
-    lang_text = lang_text.replace("__PUBLISHER__", publisher)
-    assert "__PUBLISHER__" not in lang_text
-    compose_text = (SRC / "docker-compose.yml").read_text(encoding="utf-8")
-    compose_text = compose_text.replace("__APP_ID__", APP_ID)
-    assert "__APP_ID__" not in compose_text
-    icon_text = (SRC / "iobroker.svg").read_text(encoding="utf-8")
-    return {
-        "config.ini": config_ini(publisher, platform),
-        f"{APP_ID}.lang": lang_text,
-        f"{APP_ID}.svg": icon_text,
-        "docker-compose.yml": compose_text,
-    }
-
-
-def write_tar(tar_path: Path, files: dict) -> None:
+def inject(lang):
+    block = DISCLOSURE.replace('"', "'")
+    out = []
+    for line in lang.splitlines():
+        m = re.match(r'^(\s*descript\s*=\s*")(.*)("\s*)$', line)
+        if m and "Privacy policy:" not in m.group(2):
+            line = m.group(1) + m.group(2) + block + m.group(3)
+        else:
+            m2 = re.match(r"^(\s*descript\s*=\s*)(\S.*)$", line)
+            if m2 and "Privacy policy:" not in m2.group(2):
+                line = m2.group(1) + m2.group(2) + block
+        out.append(line)
+    return "\n".join(out) + ("\n" if lang.endswith("\n") else "")
+def render_files(platform):
+    src = ROOT / "src" / KEY
+    lang = (src / f"{KEY}.lang").read_text(encoding="utf-8")
+    assert "__PUBLISHER__" in lang
+    lang = inject(lang).replace("__PUBLISHER__", PUBLISHER)
+    compose = (src / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "__APP_ID__" in compose
+    compose = compose.replace("__APP_ID__", APP_ID)
+    icon = (src / f"{KEY}.svg").read_bytes()
+    return {"config.ini": config_ini(platform), f"{APP_ID}.lang": lang,
+            f"{APP_ID}.svg": icon, "docker-compose.yml": compose}
+def write_tar(tar_path, files):
     with open(tar_path, "wb") as raw:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=raw,
-                           mtime=0) as gz:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
             with tarfile.open(fileobj=gz, mode="w") as tar:
                 for name in sorted(files):
-                    data = files[name].encode("utf-8")
+                    data = files[name]
+                    if isinstance(data, str):
+                        data = data.encode("utf-8")
                     info = tarfile.TarInfo(name)
-                    info.size = len(data)
-                    info.mtime = 0
+                    info.size = len(data); info.mtime = 0
                     info.uid = info.gid = 0
-                    info.uname = info.gname = ""
-                    info.mode = 0o644
+                    info.uname = info.gname = ""; info.mode = 0o644
                     tar.addfile(info, io.BytesIO(data))
-
-
-def build(publisher: str) -> None:
+def main():
     for platform in PLATFORMS:
-        files = render_files(publisher, platform)
-        plat_dir = DIST / platform
-        if plat_dir.exists():
-            shutil.rmtree(plat_dir)
-        stage = plat_dir / "unpacked"
-        stage.mkdir(parents=True)
-        for name in ("config.ini", f"{APP_ID}.lang", f"{APP_ID}.svg",
-                     "docker-compose.yml"):
-            with open(stage / name, "w", encoding="utf-8",
-                      newline="\n") as fh:
-                fh.write(files[name])
-        tar_path = plat_dir / f"{APP_ID}.tar.gz"
-        write_tar(tar_path, files)
-        digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
-        (plat_dir / f"{APP_ID}.tar.gz.sha256").write_text(
-            f"{digest}  {APP_ID}.tar.gz\n", encoding="utf-8")
-        print(f"iobroker {platform}: {tar_path}  sha256={digest}")
-
-
+        out = ROOT / "dist" / platform
+        out.mkdir(parents=True, exist_ok=True)
+        tar_path = out / f"{KEY}_{platform}.tar.gz"
+        write_tar(tar_path, render_files(platform))
+        print(tar_path, hashlib.sha256(tar_path.read_bytes()).hexdigest())
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--publisher", default="fe2131-art",
-                        help="developer name as registered on the TOS "
-                             "Developer Platform")
-    args = parser.parse_args()
-    build(args.publisher)
+    main()
