@@ -7,16 +7,22 @@ services:
     # so the build tag pins the tested image).
     image: buanet/iobroker:v12.0.0-build.20261201.120701
     container_name: __APP_ID__
+    # Non-root (V1 remediation 2026-12-16, fixdesign-iobroker-20261216.md):
+    # the stock startup script cannot run as uid 1000 (writes to
+    # root-owned /opt/.docker_config, gosu Setgroups EPERM), so the
+    # entrypoint below replays only its non-root-safe steps and starts
+    # the js-controller directly as uid 1000 (the image's iobroker user).
+    user: "1000:1000"
     hostname: iobroker
     restart: unless-stopped
+    # All ioBroker state lives under /opt/iobroker (the
+    # image's declared volume). An empty data folder is
+    # safe: the wrapper detects an empty folder and
+    # restores the image's bundled initial installation
+    # (/opt/initial_iobroker.tar) into it, then initializes
+    # the database on first start. Back this folder up with
+    # the rest of the NAS data.
     volumes:
-      # All ioBroker state lives under /opt/iobroker (the
-      # image's declared volume). An empty data folder is
-      # safe: the startup script detects an empty folder and
-      # restores the image's bundled initial installation
-      # (/opt/initial_iobroker.tar) into it, then initializes
-      # the database on first start. Back this folder up with
-      # the rest of the NAS data.
       - /Volume1/DockerAppData/__APP_ID__/data:/opt/iobroker
     # Admin web UI only (port 8081 inside the container, the
     # image's only exposed port). Adapters that need their
@@ -27,20 +33,11 @@ services:
       - "18121:8081"
     environment:
       - TZ=${TZ:-Asia/Shanghai}
-    # No user: field — the image declares no User, and the
-    # startup script is designed to start as root: it fixes
-    # ownership of /opt/iobroker for the iobroker user
-    # (SETUID/SETGID, 1000 by default) and starts the
-    # js-controller via gosu as that user, so the server
-    # process itself runs unprivileged. Forcing a user:
-    # would break the startup script's assumptions (same
-    # reasoning as Gogs #39 / Metabase #44).
-    # No command: override — the image's own Entrypoint
-    # (/opt/scripts/iobroker_startup.sh) boots the server
-    # as-is (verified live with test-only workarounds for
-    # this test stack's uid-0-only mapping and empty
-    # /proc — see the research file: admin UI served,
-    # restart persistence).
+    # No command: override — the entrypoint below is the
+    # non-root wrapper (see fixdesign §5/§6). Do not set
+    # SETUID/SETGID, PERMISSION_CHECK, DEBUG, IOB_ADMINPORT,
+    # AVAHI, USBDEVICES or IOB_BACKITUP_EXTDB: the stock
+    # script's root-only branches for those are not replayed.
     # No credentials are packaged and no default password
     # exists: the admin interface has no login enabled by
     # default (upstream default), so anyone who can reach
@@ -48,15 +45,137 @@ services:
     # enables authentication in the admin settings. The
     # .lang discloses this in all 26 languages and tells
     # the user to keep the app on the local network.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        export HOME=/opt/iobroker
+        cd /opt/iobroker
+        # Step 2: restore the bundled initial installation into an empty volume.
+        # Upstream extracts with '-C /'; the --strip-components form writes only
+        # inside the volume and was verified to exit 0 as uid 1000.
+        if [ "$(find /opt/iobroker -type f | wc -l)" -lt 1 ]; then
+          echo "Restoring initial ioBroker installation..."
+          tar -xf /opt/initial_iobroker.tar -C /opt/iobroker --strip-components=2
+          echo "Done."
+        fi
+        # Step 2 (backup branch): do NOT auto-restore a backup file. Upstream
+        # moves it to root-owned /opt, which is impossible as uid 1000.
+        if ls /opt/iobroker/*_backupiobroker.tar.gz >/dev/null 2>&1; then
+          echo "ERROR: an ioBroker backup file was found in /opt/iobroker."
+          echo "Automatic restore is not supported in this package: restore it"
+          echo "manually with the backitup adapter, then remove the file and restart."
+          exit 1
+        fi
+        # Step 3: replace the iobroker executable with the docker-aware one.
+        if ! cmp -s /opt/scripts/iobroker.sh /opt/iobroker/iobroker; then
+          echo "Replacing ioBroker executable to fix sudo bug..."
+          cp -a /opt/iobroker/iobroker /opt/iobroker/iobroker.bak
+          cp -f /opt/scripts/iobroker.sh /opt/iobroker/iobroker
+          chmod 755 /opt/iobroker/iobroker
+          echo "Done."
+        fi
+        # Step 3: fresh install database init, or database connection check.
+        if [ -f /opt/iobroker/.fresh_install ]; then
+          echo "Initializing a fresh installation of ioBroker..."
+          mkdir -p /opt/iobroker/log
+          if ! iob setup first > /opt/iobroker/log/iob_setup_first.log 2>&1; then
+            echo "Failed. See /opt/iobroker/log/iob_setup_first.log for details."
+            exit 1
+          fi
+          rm -f /opt/iobroker/.fresh_install
+          echo "Done."
+        else
+          echo "Checking database connection..."
+          if ! iob uuid >/dev/null 2>&1; then
+            echo "Failed. See container logs and the ioBroker docs for details."
+            exit 1
+          fi
+          echo "Done."
+        fi
+        # Step 3: hostname check (admin instance host must match this container).
+        admininstance=$(iob list instances 2>/dev/null | grep 'enabled' | grep -m 1 -o 'system.adapter.admin..' || true)
+        if [ -z "$admininstance" ]; then
+          admininstance=$(iob list instances 2>/dev/null | grep 'disabled' | grep -m 1 -o 'system.adapter.admin..' || true)
+        fi
+        if [ -n "$admininstance" ]; then
+          adminhostname=$(iob object get "$admininstance" --pretty 2>/dev/null | grep -oP '(?<="host": ")[^"]*' || true)
+          if [ -n "$adminhostname" ] && [ "$adminhostname" != "$(hostname)" ]; then
+            echo "Updating hostname to $(hostname)..."
+            iob host "$adminhostname"
+            echo "Done."
+          fi
+        fi
+        # Step 4: restore example userscripts into /opt/userscripts (iobroker-owned).
+        if [ "$(find /opt/userscripts -type f | wc -l)" -lt 1 ]; then
+          echo "Restoring example userscripts..."
+          tar -xf /opt/initial_userscripts.tar -C /opt/userscripts --strip-components=2
+          chmod 755 /opt/userscripts/userscript_firststart_example.sh
+          chmod 755 /opt/userscripts/userscript_everystart_example.sh
+          echo "Done."
+        fi
+        # Step 4: userscripts. The upstream .first_run marker is root-owned and
+        # cannot be deleted as uid 1000, so a marker inside the volume tracks
+        # first-run completion instead.
+        if [ -f /opt/userscripts/userscript_firststart.sh ] && [ -f /opt/.docker_config/.first_run ] && [ ! -f /opt/iobroker/.wrapper_first_run_done ]; then
+          echo "Running userscript_firststart.sh..."
+          chmod 755 /opt/userscripts/userscript_firststart.sh
+          if ! bash /opt/userscripts/userscript_firststart.sh; then
+            echo "Failed."
+          else
+            echo "Done."
+          fi
+          touch /opt/iobroker/.wrapper_first_run_done
+        fi
+        if [ -f /opt/userscripts/userscript_everystart.sh ]; then
+          echo "Running userscript_everystart.sh..."
+          chmod 755 /opt/userscripts/userscript_everystart.sh
+          if ! bash /opt/userscripts/userscript_everystart.sh; then
+            echo "Failed."
+          else
+            echo "Done."
+          fi
+        fi
+        # Step 5: graceful shutdown on SIGTERM, then start the js-controller.
+        pkill_timeout=10
+        shut_down() {
+          echo "Received termination signal (SIGTERM)."
+          echo "Shutting down ioBroker..."
+          timeout="$(date --date="now + $pkill_timeout sec" +%s)"
+          pkill -u iobroker -f iobroker.js-controller || true
+          # NOTE: the entrypoint shell itself runs as uid 1000, so a plain
+          # `pgrep -u iobroker` always matches this shell and the loop
+          # would never end until the timeout, after which the SIGKILL
+          # pkill would kill this shell too (wave229: entrypoint died
+          # as "Killed", "Done. Have a nice day!" never printed).
+          # Exclude this shell ($$) from both the wait and the kill.
+          while [ -n "$(pgrep -u iobroker | grep -v "^$$\$" || true)" ]; do
+            if [ "$(date +%s)" -gt "$timeout" ]; then
+              echo "Timeout reached. Killing remaining processes..."
+              for p in $(pgrep -u iobroker | grep -v "^$$\$" || true); do kill -9 "$p" 2>/dev/null || true; done
+              break
+            fi
+            sleep 1
+          done
+          echo "Done. Have a nice day!"
+          exit
+        }
+        # NOTE: dash (/bin/sh in this image) rejects `trap ... SIGTERM`
+        # ("bad trap") — signal names must not carry the SIG prefix.
+        # `TERM` works in both dash and bash (live boot check wave229).
+        trap 'shut_down' TERM
+        echo "Starting ioBroker..."
+        node node_modules/iobroker.js-controller/controller.js & wait
+        tail -f /dev/null
     healthcheck:
-      # The image ships its own HEALTHCHECK
-      # (/opt/scripts/healthcheck.sh, which reports OK while
-      # the startup script is still running and once the
-      # js-controller process is up); the compose repeats
-      # the same probe (the draw.io #35 pattern). First
-      # start restores and initializes the installation, so
-      # the start period is 180s.
-      test: ["CMD", "/bin/bash", "-c", "/opt/scripts/healthcheck.sh"]
+      # The stock probe reads /opt/.docker_config/.healthcheck, whose value stays
+      # "starting" forever when the container runs as uid 1000 (the file is
+      # root-owned and unwritable), so it would report OK even if the
+      # js-controller were dead. Probe the admin web UI instead (curl is in the
+      # image). First start restores and initializes the installation, so the
+      # start period stays 180s.
+      test: ["CMD", "/bin/bash", "-c", "curl -fs http://localhost:8081/ || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
